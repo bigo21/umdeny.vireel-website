@@ -592,10 +592,34 @@ function Formations({ c, lang }) {
   );
 }
 
+function GalleryCard({ item, containerRef, onClick }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, root: containerRef, margin: '0px 0px -40px 0px' });
+  return (
+    <motion.figure
+      ref={ref}
+      className="g-card"
+      onClick={onClick}
+      initial={{ opacity: 0, scale: 0.85, filter: 'blur(10px)' }}
+      animate={inView ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
+      transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
+      whileHover={{ scale: 1.02, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
+    >
+      <img src={item.src} alt={item.label} loading="lazy" width={item.w} height={item.h} />
+      <span className="g-zoom" aria-hidden="true">⌖</span>
+      <figcaption className="g-cap">
+        <span className="g-tag">{item.tag}</span>
+        <span className="g-label">{item.label}</span>
+      </figcaption>
+    </motion.figure>
+  );
+}
+
 function Gallery({ c, lang }) {
   const g = c.gallery;
   const [active, setActive] = useState(null);
   const items = g.items;
+  const containerRef = useRef(null);
 
   useEffect(() => {
     if (active === null) return;
@@ -608,8 +632,6 @@ function Gallery({ c, lang }) {
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [active, items.length]);
-
-  const bentoClass = (b) => b === 'large' ? ' g-bento-large' : b === 'wide' ? ' g-bento-wide' : b === 'tall' ? ' g-bento-tall' : '';
 
   return (
     <section className="section gallery" id="galerie">
@@ -639,24 +661,13 @@ function Gallery({ c, lang }) {
           </div>
         </Reveal>
 
-        <StaggerGrid className="gallery-grid">
-          {items.map((it, i) => (
-            <motion.figure
-              className={`g-card${bentoClass(it.bento)}`}
-              key={i}
-              onClick={() => setActive(i)}
-              variants={cardV}
-              whileHover={{ scale: 1.02, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
-            >
-              <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
-              <span className="g-zoom" aria-hidden="true">⌖</span>
-              <figcaption className="g-cap">
-                <span className="g-tag">{it.tag}</span>
-                <span className="g-label">{it.label}</span>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </StaggerGrid>
+        <div className="gallery-scroll" ref={containerRef}>
+          <div className="gallery-grid">
+            {items.map((it, i) => (
+              <GalleryCard key={i} item={it} containerRef={containerRef} onClick={() => setActive(i)} />
+            ))}
+          </div>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -729,31 +740,34 @@ function Testimonials({ c, lang }) {
           <p className="sec-lead">{t.lead}</p>
         </Reveal>
 
-        <div className="proofs-bar single">
-          <span className="proofs-hint">{t.hint}</span>
+        <div className="h-scroll-wrap">
+          <button className="h-scroll-btn h-scroll-btn--prev" onClick={() => document.getElementById('testi-scroll').scrollBy({ left: -320, behavior: 'smooth' })} aria-label="Précédent">‹</button>
+          <div className="testi-scroll" id="testi-scroll">
+            {items.map((it, i) => (
+              <motion.figure
+                className="testi-shot-card"
+                key={i}
+                onClick={() => setActive(i)}
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '0px 0px 0px -80px' }}
+                transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1], delay: i * 0.07 }}
+                whileHover={{ y: -6, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
+              >
+                <div className="testi-shot">
+                  <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
+                  <span className="proof-zoom" aria-hidden="true">⌖</span>
+                  <span className="testi-channel">{it.channel}</span>
+                </div>
+                <figcaption className="testi-shot-cap">
+                  <span className="ts-quote">{it.label}</span>
+                  <span className="ts-who"><span className="dot"></span>{it.who}</span>
+                </figcaption>
+              </motion.figure>
+            ))}
+          </div>
+          <button className="h-scroll-btn h-scroll-btn--next" onClick={() => document.getElementById('testi-scroll').scrollBy({ left: 320, behavior: 'smooth' })} aria-label="Suivant">›</button>
         </div>
-
-        <StaggerGrid className="testi-shots">
-          {items.map((it, i) => (
-            <motion.figure
-              className="testi-shot-card"
-              key={i}
-              onClick={() => setActive(i)}
-              variants={cardV}
-              whileHover={{ y: -6, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
-            >
-              <div className="testi-shot">
-                <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
-                <span className="proof-zoom" aria-hidden="true">⌖</span>
-                <span className="testi-channel">{it.channel}</span>
-              </div>
-              <figcaption className="testi-shot-cap">
-                <span className="ts-quote">{it.label}</span>
-                <span className="ts-who"><span className="dot"></span>{it.who}</span>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </StaggerGrid>
       </div>
 
       <AnimatePresence>
@@ -830,26 +844,33 @@ function Proofs({ c, lang }) {
           <span className="proofs-hint">{p.hint}</span>
         </div>
 
-        <StaggerGrid className="proofs-grid">
-          {shown.map((it, i) => (
-            <motion.figure
-              className="proof-card"
-              key={i}
-              onClick={() => setActive(i)}
-              variants={cardV}
-              whileHover={{ y: -4, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
-            >
-              <div className="proof-shot">
-                <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
-                <span className="proof-zoom" aria-hidden="true">⌖</span>
-                <span className="proof-tag pay">{it.tag}</span>
-              </div>
-              <figcaption className="proof-cap">
-                <span className="dot"></span>{it.label}
-              </figcaption>
-            </motion.figure>
-          ))}
-        </StaggerGrid>
+        <div className="h-scroll-wrap">
+          <button className="h-scroll-btn h-scroll-btn--prev" onClick={() => document.getElementById('proofs-scroll').scrollBy({ left: -300, behavior: 'smooth' })} aria-label="Précédent">‹</button>
+          <div className="proofs-scroll" id="proofs-scroll">
+            {shown.map((it, i) => (
+              <motion.figure
+                className="proof-card"
+                key={i}
+                onClick={() => setActive(i)}
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '0px 0px 0px -80px' }}
+                transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1], delay: i * 0.07 }}
+                whileHover={{ y: -4, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
+              >
+                <div className="proof-shot">
+                  <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
+                  <span className="proof-zoom" aria-hidden="true">⌖</span>
+                  <span className="proof-tag pay">{it.tag}</span>
+                </div>
+                <figcaption className="proof-cap">
+                  <span className="dot"></span>{it.label}
+                </figcaption>
+              </motion.figure>
+            ))}
+          </div>
+          <button className="h-scroll-btn h-scroll-btn--next" onClick={() => document.getElementById('proofs-scroll').scrollBy({ left: 300, behavior: 'smooth' })} aria-label="Suivant">›</button>
+        </div>
 
         <p className="proofs-disclaimer">{p.disclaimer}</p>
       </div>
