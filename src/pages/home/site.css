@@ -994,6 +994,31 @@
   display: inline-flex; align-items: center; gap: 8px;
 }
 .v1 .proofs-hint::before { content: "⌖"; font-size: 14px; color: var(--red); }
+/* Horizontal scroll — shared arrows */
+.v1 .h-scroll-wrap { position: relative; }
+.v1 .h-scroll-btn {
+  position: absolute; top: 42%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--line);
+  font-size: 22px; display: grid; place-items: center;
+  cursor: pointer; z-index: 10; color: var(--ink);
+  box-shadow: 0 4px 20px -6px rgba(0,0,0,0.18);
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.v1 .h-scroll-btn:hover { background: var(--ink); color: #fff; box-shadow: 0 6px 24px -6px rgba(0,0,0,0.28); }
+.v1 .h-scroll-btn--prev { left: -22px; }
+.v1 .h-scroll-btn--next { right: -22px; }
+
+/* Testimonials — horizontal scroll */
+.v1 .testi-scroll {
+  display: flex; gap: 22px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 8px 6px 20px; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.v1 .testi-scroll::-webkit-scrollbar { display: none; }
+.v1 .testi-scroll .testi-shot-card { flex: 0 0 300px; scroll-snap-align: start; }
+
 .v1 .testi-shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .v1 .testi-shot-card { cursor: pointer; display: flex; flex-direction: column; gap: 14px; margin: 0; }
 .v1 .testi-shot {
@@ -1038,21 +1063,26 @@
   display: inline-flex; align-items: center; gap: 8px;
 }
 .v1 .gallery-hint::before { content: "⌖"; font-size: 14px; color: var(--red); }
-.v1 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: 220px;
-  grid-auto-flow: row dense;
-  gap: 16px;
+/* Gallery scrollable container */
+.v1 .gallery-scroll {
+  height: 580px;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 4px 6px 4px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
-.v1 .g-bento-large { grid-column: span 2; grid-row: span 2; }
-.v1 .g-bento-wide  { grid-column: span 2; }
-.v1 .g-bento-tall  { grid-row: span 2; }
+.v1 .gallery-scroll::-webkit-scrollbar { width: 4px; }
+.v1 .gallery-scroll::-webkit-scrollbar-track { background: transparent; }
+.v1 .gallery-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+
+.v1 .gallery-grid { column-count: 3; column-gap: 16px; }
 .v1 .g-card {
-  position: relative; border-radius: 14px; overflow: hidden;
-  cursor: pointer; background: #0e0e12; line-height: 0; display: block;
+  break-inside: avoid; margin: 0 0 16px; position: relative;
+  border-radius: 14px; overflow: hidden; cursor: pointer;
+  background: #0e0e12; line-height: 0; display: block;
 }
-.v1 .g-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.v1 .g-card img { width: 100%; height: auto; display: block; transition: transform .5s ease; }
 .v1 .g-card:hover img { transform: scale(1.06); }
 .v1 .g-card::after {
   content: ""; position: absolute; inset: 0;
@@ -1081,6 +1111,16 @@
 
 /* Proofs */
 .v1 .proofs { background: var(--cream-warm); }
+/* Proofs — horizontal scroll */
+.v1 .proofs-scroll {
+  display: flex; gap: 20px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 8px 6px 20px;
+  scrollbar-width: none;
+}
+.v1 .proofs-scroll::-webkit-scrollbar { display: none; }
+.v1 .proofs-scroll .proof-card { flex: 0 0 280px; scroll-snap-align: start; break-inside: unset; margin: 0; }
+
 .v1 .proofs-grid { column-count: 4; column-gap: 20px; }
 .v1 .proof-card {
   break-inside: avoid; margin: 0 0 20px; background: #fff;
@@ -1403,7 +1443,8 @@
   .v1 .form-ctas { flex-direction: column; }
   .v1 .form-ctas .btn { width: 100%; justify-content: center; flex: none; }
 
-  .v1 .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .v1 .gallery-scroll { height: 480px; }
+  .v1 .gallery-grid { column-count: 2; }
   .v1 .proofs-grid { column-count: 3; }
   .v1 .testi-shots { grid-template-columns: repeat(2, 1fr); gap: 18px; }
 
@@ -1487,11 +1528,14 @@
   .v1 .price-cross { display: none; }
   .v1 .form-ctas .btn { width: 100%; justify-content: space-between; }
 
-  .v1 .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; }
-  .v1 .g-bento-large { grid-column: span 2; grid-row: span 2; }
+  .v1 .gallery-scroll { height: 400px; }
+  .v1 .gallery-grid { column-count: 2; }
   .v1 .gallery-stats { gap: 24px; }
   .v1 .g-stat .n { font-size: 28px; }
   .v1 .gallery-hint { display: none; }
+  .v1 .h-scroll-btn { display: none; }
+  .v1 .testi-scroll .testi-shot-card { flex: 0 0 260px; }
+  .v1 .proofs-scroll .proof-card { flex: 0 0 240px; }
   .v1 .proofs-grid { column-count: 2; column-gap: 14px; }
   .v1 .proofs-bar.single { flex-direction: column; align-items: flex-start; gap: 12px; }
   .v1 .proofs-hint { display: none; }
