@@ -1,6 +1,0 @@
-{
-  "buildCommand": "npm run build && cp public/maintenance.html dist/index.html",
-  "rewrites": [
-    { "source": "/((?!api|.*\\..*).*)", "destination": "/index.html" }
-  ]
-}
