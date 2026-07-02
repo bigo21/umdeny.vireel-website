@@ -1,9 +1,57 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import CONTENT from './content.js';
 import './site.css';
 import logoLight from '../../../public/vireel-logo-light.png';
 import logoDark from '../../../public/vireel-logo-dark.png';
+
+// --- Animation helpers ---
+const ease = [0.25, 0.1, 0.25, 1];
+
+const cardV = {
+  hidden: { opacity: 0, y: 24, scale: 0.97 },
+  visible: {
+    opacity: 1, y: 0, scale: 1,
+    transition: { type: 'spring', stiffness: 280, damping: 24 },
+  },
+};
+
+function Reveal({ children, delay = 0, y = 28, className, style }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-70px 0px' });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.55, ease, delay }}
+      className={className}
+      style={style}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function StaggerGrid({ children, className, style }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-60px 0px' });
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      style={style}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.07 } } }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// --- Components ---
 
 function Brand() {
   return (
@@ -29,23 +77,13 @@ function NavDropdown({ items }) {
       {items.map((item, i) => {
         const available = item.status === 'disponible' || item.status === 'available';
         return available ? (
-          <Link
-            key={i}
-            to="/formation-bourse-bvmac"
-            className="nav-dropdown-item"
-          >
+          <Link key={i} to="/formation-bourse-bvmac" className="nav-dropdown-item">
             <span className="nav-dropdown-icon">{item.icon}</span>
             <span className="nav-dropdown-label">{item.label}</span>
-            <span className="nav-dropdown-badge nav-dropdown-badge--available">
-              {item.status}
-            </span>
+            <span className="nav-dropdown-badge nav-dropdown-badge--available">{item.status}</span>
           </Link>
         ) : (
-          <a
-            key={i}
-            href="#formations"
-            className="nav-dropdown-item nav-dropdown-item--soon"
-          >
+          <a key={i} href="#formations" className="nav-dropdown-item nav-dropdown-item--soon">
             <span className="nav-dropdown-icon">{item.icon}</span>
             <span className="nav-dropdown-label">{item.label}</span>
             <span className="nav-dropdown-badge">{item.status}</span>
@@ -73,7 +111,6 @@ function Header({ c, lang, setLang }) {
     document.addEventListener('click', handler);
     return () => document.removeEventListener('click', handler);
   }, [dropdownOpen]);
-
 
   return (
     <div className="nav-wrap">
@@ -161,39 +198,63 @@ function Hero({ c, lang }) {
     <section className="hero">
       <div className="container">
         <div className="hero-grid">
-          <div>
+          {/* Left — text */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease }}
+          >
             <span className="eyebrow">{h.eyebrow}</span>
             <h1 className="hero-h1">
-              {lang === "fr" ? (
-                <>
-                  Bien investir commence par <em>une bonne formation</em>.
-                </>
+              {lang === 'fr' ? (
+                <>Bien investir commence par <em>une bonne formation</em>.</>
               ) : (
-                <>
-                  Smart investing starts with <em>proper training</em>.
-                </>
+                <>Smart investing starts with <em>proper training</em>.</>
               )}
             </h1>
             <p className="hero-sub">{h.sub}</p>
             <p className="hero-sub">{h.sub2}</p>
-            <div className="hero-ctas">
+            <motion.div
+              className="hero-ctas"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease, delay: 0.25 }}
+            >
               <a href="#formations" className="btn btn-red">
                 {h.cta1} <span className="arr">→</span>
               </a>
-            </div>
-            <div className="hero-stats">
+            </motion.div>
+            <motion.div
+              className="hero-stats"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.45 }}
+            >
               {h.stats.map((s, i) => (
-                <div className="hero-stat" key={i}>
+                <motion.div
+                  className="hero-stat"
+                  key={i}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, ease, delay: 0.5 + i * 0.07 }}
+                >
                   <div className="n">
                     {s.num}
                     {s.unit && <span className="u">{s.unit}</span>}
                   </div>
                   <div className="l">{s.label}</div>
-                </div>
+                </motion.div>
               ))}
-            </div>
-          </div>
-          <div style={{ position: "relative", paddingTop: 16 }}>
+            </motion.div>
+          </motion.div>
+
+          {/* Right — visual */}
+          <motion.div
+            style={{ position: 'relative', paddingTop: 16 }}
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.75, ease, delay: 0.1 }}
+          >
             <div className="hero-visual">
               <div className="frame">
                 <img className="frame-img" src="/founder-portrait.jpg" alt="Vireel, fondateur de Umdeny Capital" />
@@ -201,21 +262,31 @@ function Hero({ c, lang }) {
                 <div className="frame-caption">{h.reelCaption}</div>
               </div>
             </div>
-            <div className="float-card f1">
+            <motion.div
+              className="float-card f1"
+              initial={{ opacity: 0, x: 20, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.6 }}
+            >
               <div className="ic">★</div>
               <div>
                 <div className="num">+ 1M USD</div>
                 <div className="lb">{h.stats[0].label} · 2019 →</div>
               </div>
-            </div>
-            <div className="float-card f2">
+            </motion.div>
+            <motion.div
+              className="float-card f2"
+              initial={{ opacity: 0, x: -20, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.75 }}
+            >
               <div className="ic">🛡</div>
               <div>
                 <div className="num">100 % régulé</div>
                 <div className="lb">COSUMAF · FCA · CySEC</div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -228,7 +299,7 @@ function About({ c, lang }) {
     <section className="section bg-white" id="about">
       <div className="container">
         <div className="about-grid">
-          <div>
+          <Reveal>
             <div className="about-photo">
               <img className="about-photo-img" src="/founder-alt.jpg" alt="Vireel, fondateur, en conférence" />
               <div className="about-photo-cap">
@@ -236,17 +307,17 @@ function About({ c, lang }) {
                 <em>Praticien, pas théoricien</em>
               </div>
             </div>
-            <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <span className="pill"><span className="dot"></span>10+ {lang === 'fr' ? 'pays traversés' : 'countries'}</span>
               <span className="pill"><span className="dot"></span>14 {lang === 'fr' ? "ans d'expérience cumulée" : 'years cumulated expertise'}</span>
             </div>
-          </div>
-          <div>
+          </Reveal>
+          <Reveal delay={0.12}>
             <span className="eyebrow">{a.eyebrow}</span>
             <h2 className="sec-h2">
               {lang === 'fr'
-                ? <>Une équipe d'experts,<br/><em>une mission claire.</em></>
-                : <>Expert team,<br/><em>clear mission.</em></>
+                ? <>Une équipe d'experts,<br /><em>une mission claire.</em></>
+                : <>Expert team,<br /><em>clear mission.</em></>
               }
             </h2>
             <p className="about-lead">{a.lead}</p>
@@ -256,36 +327,41 @@ function About({ c, lang }) {
                 <span className="pill" key={co}><span className="dot"></span>{co}</span>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
-        <figure className="team-band">
-          <img src="/team.jpg" alt="L'équipe Umdeny Capital" />
-          <figcaption>
-            <span className="tb-label">L'équipe Umdeny Capital</span>
-            <span className="tb-sub">Finance · structuration d'investissement · marchés africains &amp; internationaux</span>
-          </figcaption>
-        </figure>
 
-        <div className="reg-card">
-          <div>
-            <h4>{a.partnersTitle}</h4>
-            <div className="partners">
-              {a.partners.map((p) => <span className="partner" key={p}>{p}</span>)}
+        <Reveal delay={0.1} y={20}>
+          <figure className="team-band">
+            <img src="/team.jpg" alt="L'équipe Umdeny Capital" />
+            <figcaption>
+              <span className="tb-label">L'équipe Umdeny Capital</span>
+              <span className="tb-sub">Finance · structuration d'investissement · marchés africains &amp; internationaux</span>
+            </figcaption>
+          </figure>
+        </Reveal>
+
+        <Reveal delay={0.08} y={16}>
+          <div className="reg-card">
+            <div>
+              <h4>{a.partnersTitle}</h4>
+              <div className="partners">
+                {a.partners.map((p) => <span className="partner" key={p}>{p}</span>)}
+              </div>
+            </div>
+            <div>
+              <h4>{a.regulationsAfrica}</h4>
+              <div className="reg-list">
+                {a.regulationsAfricaList.map((r) => <span key={r}>{r}</span>)}
+              </div>
+            </div>
+            <div>
+              <h4>{a.regulationsIntl}</h4>
+              <div className="reg-list">
+                {a.regulationsIntlList.map((r) => <span key={r}>{r}</span>)}
+              </div>
             </div>
           </div>
-          <div>
-            <h4>{a.regulationsAfrica}</h4>
-            <div className="reg-list">
-              {a.regulationsAfricaList.map((r) => <span key={r}>{r}</span>)}
-            </div>
-          </div>
-          <div>
-            <h4>{a.regulationsIntl}</h4>
-            <div className="reg-list">
-              {a.regulationsIntlList.map((r) => <span key={r}>{r}</span>)}
-            </div>
-          </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -296,7 +372,7 @@ function Opportunities({ c, lang }) {
   return (
     <section className="section bg-warm" id="opportunities">
       <div className="container">
-        <div className="sec-head">
+        <Reveal className="sec-head">
           <div>
             <span className="eyebrow">{o.eyebrow}</span>
             <h2 className="sec-h2">
@@ -307,11 +383,11 @@ function Opportunities({ c, lang }) {
             </h2>
           </div>
           <p className="sec-lead">{o.lead}</p>
-        </div>
+        </Reveal>
 
-        <div className="opp-cards">
+        <StaggerGrid className="opp-cards">
           {o.cards.map((card, i) => (
-            <article className="opp-card" key={i}>
+            <motion.article className="opp-card" key={i} variants={cardV}>
               <span className="opp-tag">{card.tag}</span>
               <h3 className="opp-title"><span className="ic">{card.icon}</span><span>{card.title}</span></h3>
               <p className="opp-body">{card.body}</p>
@@ -321,17 +397,19 @@ function Opportunities({ c, lang }) {
               </div>
               <p className="opp-body" style={{ fontSize: 14 }}>{card.subBody}</p>
               <p className="opp-tail">{card.tail}</p>
-            </article>
+            </motion.article>
           ))}
-        </div>
+        </StaggerGrid>
 
-        <div className="stories-head">
-          <h3>{o.tradingTitle}</h3>
-          <p>{o.tradingLead}</p>
-        </div>
-        <div className="stories-grid">
+        <Reveal y={20}>
+          <div className="stories-head">
+            <h3>{o.tradingTitle}</h3>
+            <p>{o.tradingLead}</p>
+          </div>
+        </Reveal>
+        <StaggerGrid className="stories-grid">
           {o.stories.map((s, i) => (
-            <article className="story" key={i}>
+            <motion.article className="story" key={i} variants={cardV}>
               <div className="story-avatar">{s.name[0]}</div>
               <div>
                 <div className="story-head">
@@ -347,10 +425,10 @@ function Opportunities({ c, lang }) {
                   <span className="l">{s.metricLabel}</span>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
-        </div>
-        <div className="opp-foot">{o.footerLine}</div>
+        </StaggerGrid>
+        <Reveal y={12}><div className="opp-foot">{o.footerLine}</div></Reveal>
       </div>
     </section>
   );
@@ -361,41 +439,45 @@ function Risks({ c, lang }) {
   return (
     <section className="section risks">
       <div className="container">
-        <div className="sec-head">
+        <Reveal className="sec-head">
           <div>
             <span className="eyebrow">{r.eyebrow}</span>
             <h2 className="sec-h2">
               {lang === 'fr'
-                ? <>Ces mêmes opportunités peuvent devenir<br/><em>{r.h2Italic}.</em></>
+                ? <>Ces mêmes opportunités peuvent devenir<br /><em>{r.h2Italic}.</em></>
                 : <>These same opportunities can become <em>{r.h2Italic}.</em></>
               }
             </h2>
           </div>
           <p className="sec-lead">{r.lead}</p>
-        </div>
-        <div className="risk-grid">
+        </Reveal>
+        <StaggerGrid className="risk-grid">
           {r.stats.map((s, i) => (
-            <div className="risk" key={i}>
+            <motion.div className="risk" key={i} variants={cardV}>
               <div className="risk-n">{s.num}</div>
               <div className="risk-src">{s.source}</div>
               <p className="risk-text">{s.text}</p>
-            </div>
+            </motion.div>
           ))}
-        </div>
-        <div className="verity">
-          <div>
-            <h3>{r.verityTitle}</h3>
-            <p style={{ marginTop: 14 }}>{r.verityBody}</p>
-            <p>{r.verityClose}</p>
+        </StaggerGrid>
+        <Reveal y={24}>
+          <div className="verity">
+            <div>
+              <h3>{r.verityTitle}</h3>
+              <p style={{ marginTop: 14 }}>{r.verityBody}</p>
+              <p>{r.verityClose}</p>
+            </div>
+            <div className="verity-rule">{r.verityRule}</div>
           </div>
-          <div className="verity-rule">{r.verityRule}</div>
-        </div>
-        <div className="risks-tagline">
-          {lang === 'fr'
-            ? <>La formation n'est pas une option. C'est votre <em>première ligne de défense</em> — et votre meilleure stratégie de rendement.</>
-            : <>Training isn't optional. It's your <em>first line of defence</em> — and your best return strategy.</>
-          }
-        </div>
+        </Reveal>
+        <Reveal y={16}>
+          <div className="risks-tagline">
+            {lang === 'fr'
+              ? <>La formation n'est pas une option. C'est votre <em>première ligne de défense</em> — et votre meilleure stratégie de rendement.</>
+              : <>Training isn't optional. It's your <em>first line of defence</em> — and your best return strategy.</>
+            }
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -408,85 +490,89 @@ function Formations({ c, lang }) {
   return (
     <section className="section bg-warm" id="formations">
       <div className="container">
-        <div className="sec-head">
+        <Reveal className="sec-head">
           <div>
             <span className="eyebrow">{f.eyebrow}</span>
             <h2 className="sec-h2">
               {lang === 'fr'
-                ? <>Apprenez les stratégies qui fonctionnent —<br/>de praticiens <em>{f.h2Italic}.</em></>
-                : <>Learn the strategies that work —<br/>from practitioners <em>{f.h2Italic}.</em></>
+                ? <>Apprenez les stratégies qui fonctionnent —<br />de praticiens <em>{f.h2Italic}.</em></>
+                : <>Learn the strategies that work —<br />from practitioners <em>{f.h2Italic}.</em></>
               }
             </h2>
           </div>
           <p className="sec-lead">{f.lead}</p>
-        </div>
+        </Reveal>
 
-        <div className="formats-row">
-          <span className="lbl">{f.formatLabel}</span>
-          <div className="formats-grid">
-            {f.formats.map((x) => <span className="fmt" key={x}>{x}</span>)}
-          </div>
-        </div>
-
-        <div className="formation-bourse">
-          <div className="formation-bourse-left">
-            <span className="stamp">● {bourse.tag}</span>
-            <div className="ic">{bourse.icon}</div>
-            <h3>{bourse.title}</h3>
-            <div className="sub">{bourse.subtitle}</div>
-            <p className="body">{bourse.body}</p>
-            <div className="curriculum">
-              {bourse.curriculum.map((it, i) => (
-                <div className="item" key={i}>
-                  <span className="check">✓</span>
-                  <span>{it}</span>
-                </div>
-              ))}
+        <Reveal y={12}>
+          <div className="formats-row">
+            <span className="lbl">{f.formatLabel}</span>
+            <div className="formats-grid">
+              {f.formats.map((x) => <span className="fmt" key={x}>{x}</span>)}
             </div>
           </div>
-          <div className="formation-bourse-right">
-            <h4>{bourse.bonusTitle}</h4>
-            <div className="bonus-grid">
-              {bourse.bonus.map((b, i) => (
-                <div className="bonus-item" key={i}>
-                  <div className="b-ic">{['🛡', '%', '🎯'][i]}</div>
-                  <div>
-                    <div className="b-t">{b.t}</div>
-                    <div className="b-d">{b.d}</div>
+        </Reveal>
+
+        <Reveal y={24}>
+          <div className="formation-bourse">
+            <div className="formation-bourse-left">
+              <span className="stamp">● {bourse.tag}</span>
+              <div className="ic">{bourse.icon}</div>
+              <h3>{bourse.title}</h3>
+              <div className="sub">{bourse.subtitle}</div>
+              <p className="body">{bourse.body}</p>
+              <div className="curriculum">
+                {bourse.curriculum.map((it, i) => (
+                  <div className="item" key={i}>
+                    <span className="check">✓</span>
+                    <span>{it}</span>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-            <h4 style={{ marginTop: 8 }}>{lang === 'fr' ? 'Tarification' : 'Pricing'}</h4>
-            <div className="pricing-table">
-              {bourse.pricingTable.map((p, i) => (
-                <div className="price-row" key={i}>
-                  <div>
-                    <div className="price-label">{p.label}</div>
-                    <div className="price-xaf">
-                      {p.xafCross && <span style={{ textDecoration: 'line-through', marginRight: 6, color: '#aaa' }}>{p.xafCross}</span>}
-                      {p.xaf}
+            <div className="formation-bourse-right">
+              <h4>{bourse.bonusTitle}</h4>
+              <div className="bonus-grid">
+                {bourse.bonus.map((b, i) => (
+                  <div className="bonus-item" key={i}>
+                    <div className="b-ic">{['🛡', '%', '🎯'][i]}</div>
+                    <div>
+                      <div className="b-t">{b.t}</div>
+                      <div className="b-d">{b.d}</div>
                     </div>
                   </div>
-                  {p.crossPrice && <div className="price-cross">{p.crossPrice}</div>}
-                  <div className="price-main">{p.price}<span className="suf">{p.suffix}</span></div>
-                </div>
-              ))}
-            </div>
-            <div className="payment-row">
-              <span className="lbl">{bourse.paymentLabel} :</span>
-              {bourse.payment.map((p) => <span className="pm" key={p}>{p}</span>)}
-            </div>
-            <div className="form-ctas">
-              <Link to="/formation-bourse-bvmac" className="btn btn-red">{bourse.cta} <span className="arr">→</span></Link>
-              <a href="#contact" className="btn btn-ghost">{bourse.cta2} <span className="arr">→</span></a>
+                ))}
+              </div>
+              <h4 style={{ marginTop: 8 }}>{lang === 'fr' ? 'Tarification' : 'Pricing'}</h4>
+              <div className="pricing-table">
+                {bourse.pricingTable.map((p, i) => (
+                  <div className="price-row" key={i}>
+                    <div>
+                      <div className="price-label">{p.label}</div>
+                      <div className="price-xaf">
+                        {p.xafCross && <span style={{ textDecoration: 'line-through', marginRight: 6, color: '#aaa' }}>{p.xafCross}</span>}
+                        {p.xaf}
+                      </div>
+                    </div>
+                    {p.crossPrice && <div className="price-cross">{p.crossPrice}</div>}
+                    <div className="price-main">{p.price}<span className="suf">{p.suffix}</span></div>
+                  </div>
+                ))}
+              </div>
+              <div className="payment-row">
+                <span className="lbl">{bourse.paymentLabel} :</span>
+                {bourse.payment.map((p) => <span className="pm" key={p}>{p}</span>)}
+              </div>
+              <div className="form-ctas">
+                <Link to="/formation-bourse-bvmac" className="btn btn-red">{bourse.cta} <span className="arr">→</span></Link>
+                <a href="#contact" className="btn btn-ghost">{bourse.cta2} <span className="arr">→</span></a>
+              </div>
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="formation-soon">
+        <StaggerGrid className="formation-soon">
           {others.map((card, i) => (
-            <article className="formation-card" key={i}>
+            <motion.article className="formation-card" key={i} variants={cardV}>
               <span className="stamp">{card.tag}</span>
               <div className="ic">{card.icon}</div>
               <div>
@@ -498,9 +584,9 @@ function Formations({ c, lang }) {
                 {card.curriculum.map((it, j) => <div className="item" key={j}>{it}</div>)}
               </div>
               <a href="#contact" className="btn btn-ghost">{card.cta} <span className="arr">→</span></a>
-            </article>
+            </motion.article>
           ))}
-        </div>
+        </StaggerGrid>
       </div>
     </section>
   );
@@ -523,10 +609,12 @@ function Gallery({ c, lang }) {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [active, items.length]);
 
+  const bentoClass = (b) => b === 'large' ? ' g-bento-large' : b === 'wide' ? ' g-bento-wide' : b === 'tall' ? ' g-bento-tall' : '';
+
   return (
     <section className="section gallery" id="galerie">
       <div className="container">
-        <div className="sec-head">
+        <Reveal className="sec-head">
           <div>
             <span className="eyebrow">{g.eyebrow}</span>
             <h2 className="sec-h2">
@@ -537,46 +625,73 @@ function Gallery({ c, lang }) {
             </h2>
           </div>
           <p className="sec-lead">{g.lead}</p>
-        </div>
+        </Reveal>
 
-        <div className="gallery-stats">
-          {g.stats.map((s, i) => (
-            <div className="g-stat" key={i}>
-              <div className="n">{s.num}</div>
-              <div className="l">{s.label}</div>
-            </div>
-          ))}
-          <span className="gallery-hint">{g.hint}</span>
-        </div>
+        <Reveal y={16}>
+          <div className="gallery-stats">
+            {g.stats.map((s, i) => (
+              <div className="g-stat" key={i}>
+                <div className="n">{s.num}</div>
+                <div className="l">{s.label}</div>
+              </div>
+            ))}
+            <span className="gallery-hint">{g.hint}</span>
+          </div>
+        </Reveal>
 
-        <div className="gallery-grid">
+        <StaggerGrid className="gallery-grid">
           {items.map((it, i) => (
-            <figure className="g-card" key={i} onClick={() => setActive(i)}>
+            <motion.figure
+              className={`g-card${bentoClass(it.bento)}`}
+              key={i}
+              onClick={() => setActive(i)}
+              variants={cardV}
+              whileHover={{ scale: 1.02, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
+            >
               <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
               <span className="g-zoom" aria-hidden="true">⌖</span>
               <figcaption className="g-cap">
                 <span className="g-tag">{it.tag}</span>
                 <span className="g-label">{it.label}</span>
               </figcaption>
-            </figure>
+            </motion.figure>
           ))}
-        </div>
+        </StaggerGrid>
       </div>
 
-      {active !== null && (
-        <div className="lightbox" onClick={() => setActive(null)}>
-          <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
-          <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + items.length) % items.length); }} aria-label="Précédent">‹</button>
-          <figure className="lb-fig lb-fig-wide" onClick={(e) => e.stopPropagation()}>
-            <img src={items[active].src} alt={items[active].label} />
-            <figcaption>
-              <span>{items[active].label}</span>
-              <span className="lb-count">{active + 1} / {items.length}</span>
-            </figcaption>
-          </figure>
-          <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % items.length); }} aria-label="Suivant">›</button>
-        </div>
-      )}
+      <AnimatePresence>
+        {active !== null && (
+          <motion.div
+            className="lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setActive(null)}
+          >
+            <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
+            <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + items.length) % items.length); }} aria-label="Précédent">‹</button>
+            <AnimatePresence mode="wait">
+              <motion.figure
+                key={active}
+                className="lb-fig lb-fig-wide"
+                onClick={(e) => e.stopPropagation()}
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: -12 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              >
+                <img src={items[active].src} alt={items[active].label} />
+                <figcaption>
+                  <span>{items[active].label}</span>
+                  <span className="lb-count">{active + 1} / {items.length}</span>
+                </figcaption>
+              </motion.figure>
+            </AnimatePresence>
+            <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % items.length); }} aria-label="Suivant">›</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -601,7 +716,7 @@ function Testimonials({ c, lang }) {
   return (
     <section className="section testimonials" id="testimonials">
       <div className="container">
-        <div className="sec-head">
+        <Reveal className="sec-head">
           <div>
             <span className="eyebrow">{t.eyebrow}</span>
             <h2 className="sec-h2">
@@ -612,15 +727,21 @@ function Testimonials({ c, lang }) {
             </h2>
           </div>
           <p className="sec-lead">{t.lead}</p>
-        </div>
+        </Reveal>
 
         <div className="proofs-bar single">
           <span className="proofs-hint">{t.hint}</span>
         </div>
 
-        <div className="testi-shots">
+        <StaggerGrid className="testi-shots">
           {items.map((it, i) => (
-            <figure className="testi-shot-card" key={i} onClick={() => setActive(i)}>
+            <motion.figure
+              className="testi-shot-card"
+              key={i}
+              onClick={() => setActive(i)}
+              variants={cardV}
+              whileHover={{ y: -6, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
+            >
               <div className="testi-shot">
                 <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
                 <span className="proof-zoom" aria-hidden="true">⌖</span>
@@ -630,25 +751,44 @@ function Testimonials({ c, lang }) {
                 <span className="ts-quote">{it.label}</span>
                 <span className="ts-who"><span className="dot"></span>{it.who}</span>
               </figcaption>
-            </figure>
+            </motion.figure>
           ))}
-        </div>
+        </StaggerGrid>
       </div>
 
-      {active !== null && (
-        <div className="lightbox" onClick={() => setActive(null)}>
-          <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
-          <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + items.length) % items.length); }} aria-label="Précédent">‹</button>
-          <figure className="lb-fig" onClick={(e) => e.stopPropagation()}>
-            <img src={items[active].src} alt={items[active].label} />
-            <figcaption>
-              <span>{items[active].who} · {items[active].label}</span>
-              <span className="lb-count">{active + 1} / {items.length}</span>
-            </figcaption>
-          </figure>
-          <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % items.length); }} aria-label="Suivant">›</button>
-        </div>
-      )}
+      <AnimatePresence>
+        {active !== null && (
+          <motion.div
+            className="lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setActive(null)}
+          >
+            <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
+            <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + items.length) % items.length); }} aria-label="Précédent">‹</button>
+            <AnimatePresence mode="wait">
+              <motion.figure
+                key={active}
+                className="lb-fig"
+                onClick={(e) => e.stopPropagation()}
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: -12 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              >
+                <img src={items[active].src} alt={items[active].label} />
+                <figcaption>
+                  <span>{items[active].who} · {items[active].label}</span>
+                  <span className="lb-count">{active + 1} / {items.length}</span>
+                </figcaption>
+              </motion.figure>
+            </AnimatePresence>
+            <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % items.length); }} aria-label="Suivant">›</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -673,7 +813,7 @@ function Proofs({ c, lang }) {
   return (
     <section className="section proofs" id="proofs">
       <div className="container">
-        <div className="sec-head">
+        <Reveal className="sec-head">
           <div>
             <span className="eyebrow">{p.eyebrow}</span>
             <h2 className="sec-h2">
@@ -684,15 +824,21 @@ function Proofs({ c, lang }) {
             </h2>
           </div>
           <p className="sec-lead">{p.lead}</p>
-        </div>
+        </Reveal>
 
         <div className="proofs-bar single">
           <span className="proofs-hint">{p.hint}</span>
         </div>
 
-        <div className="proofs-grid">
+        <StaggerGrid className="proofs-grid">
           {shown.map((it, i) => (
-            <figure className="proof-card" key={i} onClick={() => setActive(i)}>
+            <motion.figure
+              className="proof-card"
+              key={i}
+              onClick={() => setActive(i)}
+              variants={cardV}
+              whileHover={{ y: -4, transition: { type: 'spring', stiffness: 340, damping: 22 } }}
+            >
               <div className="proof-shot">
                 <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
                 <span className="proof-zoom" aria-hidden="true">⌖</span>
@@ -701,27 +847,46 @@ function Proofs({ c, lang }) {
               <figcaption className="proof-cap">
                 <span className="dot"></span>{it.label}
               </figcaption>
-            </figure>
+            </motion.figure>
           ))}
-        </div>
+        </StaggerGrid>
 
         <p className="proofs-disclaimer">{p.disclaimer}</p>
       </div>
 
-      {active !== null && (
-        <div className="lightbox" onClick={() => setActive(null)}>
-          <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
-          <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + shown.length) % shown.length); }} aria-label="Précédent">‹</button>
-          <figure className="lb-fig" onClick={(e) => e.stopPropagation()}>
-            <img src={shown[active].src} alt={shown[active].label} />
-            <figcaption>
-              <span>{shown[active].label}</span>
-              <span className="lb-count">{active + 1} / {shown.length}</span>
-            </figcaption>
-          </figure>
-          <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % shown.length); }} aria-label="Suivant">›</button>
-        </div>
-      )}
+      <AnimatePresence>
+        {active !== null && (
+          <motion.div
+            className="lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setActive(null)}
+          >
+            <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
+            <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + shown.length) % shown.length); }} aria-label="Précédent">‹</button>
+            <AnimatePresence mode="wait">
+              <motion.figure
+                key={active}
+                className="lb-fig"
+                onClick={(e) => e.stopPropagation()}
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: -12 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              >
+                <img src={shown[active].src} alt={shown[active].label} />
+                <figcaption>
+                  <span>{shown[active].label}</span>
+                  <span className="lb-count">{active + 1} / {shown.length}</span>
+                </figcaption>
+              </motion.figure>
+            </AnimatePresence>
+            <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % shown.length); }} aria-label="Suivant">›</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -731,63 +896,44 @@ function Quiz({ c, lang }) {
   return (
     <section className="section bg-white" id="quiz">
       <div className="container">
-        <div className="quiz-band">
-          <div>
-            <span className="eyebrow">{q.eyebrow}</span>
-            <h2>
-              {lang === "fr" ? (
-                <>
-                  Vous pensez vous connaître en tant qu'investisseur.{" "}
-                  <em>{q.h2Italic} ?</em>
-                </>
-              ) : (
-                <>
-                  You think you know yourself as an investor.{" "}
-                  <em>{q.h2Italic}?</em>
-                </>
-              )}
-            </h2>
-            <p>{q.lead}</p>
-            <ul className="quiz-points">
-              {q.points.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="quiz-card">
-            <div className="ic">🧭</div>
-            <h4>
-              {lang === "fr" ? "Quiz patrimonial" : "Wealth profile quiz"}
-            </h4>
-            <p>{q.body}</p>
-            <p style={{ fontSize: 13.5, color: "var(--ink-soft)" }}>
-              {q.result}
-            </p>
-            <a
-              href="https://quizz.umdeny.com"
-              className="btn btn-red"
-              style={{ width: "100%" }}
-            >
-              {q.cta} <span className="arr">→</span>
-            </a>
-            <div
-              style={{
-                marginTop: 12,
-                fontSize: 12,
-                color: "var(--mute)",
-                textAlign: "center",
-              }}
-            >
-              {q.ctaSub}
+        <Reveal y={32}>
+          <div className="quiz-band">
+            <div>
+              <span className="eyebrow">{q.eyebrow}</span>
+              <h2>
+                {lang === 'fr' ? (
+                  <>Vous pensez vous connaître en tant qu'investisseur. <em>{q.h2Italic} ?</em></>
+                ) : (
+                  <>You think you know yourself as an investor. <em>{q.h2Italic}?</em></>
+                )}
+              </h2>
+              <p>{q.lead}</p>
+              <ul className="quiz-points">
+                {q.points.map((pt, i) => (
+                  <li key={i}>{pt}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="quiz-card">
+              <div className="ic">🧭</div>
+              <h4>{lang === 'fr' ? 'Quiz patrimonial' : 'Wealth profile quiz'}</h4>
+              <p>{q.body}</p>
+              <p style={{ fontSize: 13.5, color: 'var(--ink-soft)' }}>{q.result}</p>
+              <a href="https://quizz.umdeny.com" className="btn btn-red" style={{ width: '100%' }}>
+                {q.cta} <span className="arr">→</span>
+              </a>
+              <div style={{ marginTop: 12, fontSize: 12, color: 'var(--mute)', textAlign: 'center' }}>
+                {q.ctaSub}
+              </div>
+            </div>
+            <div className="quiz-tail">
+              <span>{c.hero.cta2}</span>
+              <a href="https://umdeny.com" className="btn btn-light">
+                {lang === 'fr' ? "Nos véhicules d'investissement" : 'Our investment vehicles'} <span className="arr">↗</span>
+              </a>
             </div>
           </div>
-          <div className="quiz-tail">
-            <span>{c.hero.cta2}</span>
-            <a href="https://umdeny.com" className="btn btn-light">
-              {lang === 'fr' ? "Nos véhicules d'investissement" : 'Our investment vehicles'} <span className="arr">↗</span>
-            </a>
-          </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -803,13 +949,7 @@ function Footer({ c }) {
             <div className="footer-brand">
               <img src={logoDark} alt="VIREEL" className="brand-logo brand-logo-footer" />
             </div>
-            <p
-              style={{
-                maxWidth: 320,
-                fontSize: 13.5,
-                color: "rgba(255,255,255,0.7)",
-              }}
-            >
+            <p style={{ maxWidth: 320, fontSize: 13.5, color: 'rgba(255,255,255,0.7)' }}>
               {f.tagline}
             </p>
           </div>
@@ -818,9 +958,7 @@ function Footer({ c }) {
               <h5>{col.title}</h5>
               <ul>
                 {col.links.map((l) => (
-                  <li key={l.text}>
-                    <a href={l.href}>{l.text}</a>
-                  </li>
+                  <li key={l.text}><a href={l.href}>{l.text}</a></li>
                 ))}
               </ul>
             </div>
@@ -831,13 +969,7 @@ function Footer({ c }) {
         </div>
         <div className="footer-legal">
           <span>{f.legal}</span>
-          <a
-            href="https://umdeny.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            MERIAZ · Cream Corporate
-          </a>
+          <a href="https://umdeny.com" target="_blank" rel="noopener noreferrer">MERIAZ · Cream Corporate</a>
         </div>
       </div>
     </footer>
