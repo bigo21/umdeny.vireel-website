@@ -195,10 +195,8 @@ function Hero({ c, lang }) {
           </div>
           <div style={{ position: "relative", paddingTop: 16 }}>
             <div className="hero-visual">
-              <div className="hero-frame">
-                <div className="hero-frame-placeholder">
-                  Portrait fondateur / équipe (4:5)
-                </div>
+              <div className="frame">
+                <img className="frame-img" src="/founder-portrait.jpg" alt="Vireel, fondateur de Umdeny Capital" />
                 <span className="frame-label">{h.reelLabel}</span>
                 <div className="frame-caption">{h.reelCaption}</div>
               </div>
@@ -232,10 +230,10 @@ function About({ c, lang }) {
         <div className="about-grid">
           <div>
             <div className="about-photo">
-              <div className="about-photo-placeholder">Photo équipe Umdeny Capital (4:5)</div>
+              <img className="about-photo-img" src="/founder-alt.jpg" alt="Vireel, fondateur, en conférence" />
               <div className="about-photo-cap">
-                <span>Équipe Umdeny Capital · Libreville</span>
-                <em>Depuis 2019</em>
+                <span>Vireel · Fondateur · en conférence</span>
+                <em>Praticien, pas théoricien</em>
               </div>
             </div>
             <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
@@ -260,6 +258,14 @@ function About({ c, lang }) {
             </div>
           </div>
         </div>
+        <figure className="team-band">
+          <img src="/team.jpg" alt="L'équipe Umdeny Capital" />
+          <figcaption>
+            <span className="tb-label">L'équipe Umdeny Capital</span>
+            <span className="tb-sub">Finance · structuration d'investissement · marchés africains &amp; internationaux</span>
+          </figcaption>
+        </figure>
+
         <div className="reg-card">
           <div>
             <h4>{a.partnersTitle}</h4>
@@ -500,8 +506,98 @@ function Formations({ c, lang }) {
   );
 }
 
+function Gallery({ c, lang }) {
+  const g = c.gallery;
+  const [active, setActive] = useState(null);
+  const items = g.items;
+
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActive(null);
+      if (e.key === 'ArrowRight') setActive((a) => (a + 1) % items.length);
+      if (e.key === 'ArrowLeft') setActive((a) => (a - 1 + items.length) % items.length);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [active, items.length]);
+
+  return (
+    <section className="section gallery" id="galerie">
+      <div className="container">
+        <div className="sec-head">
+          <div>
+            <span className="eyebrow">{g.eyebrow}</span>
+            <h2 className="sec-h2">
+              {lang === 'fr'
+                ? <>VIREEL, ce sont d'abord <em>{g.h2Italic}.</em></>
+                : <>VIREEL is, first of all, <em>{g.h2Italic}.</em></>
+              }
+            </h2>
+          </div>
+          <p className="sec-lead">{g.lead}</p>
+        </div>
+
+        <div className="gallery-stats">
+          {g.stats.map((s, i) => (
+            <div className="g-stat" key={i}>
+              <div className="n">{s.num}</div>
+              <div className="l">{s.label}</div>
+            </div>
+          ))}
+          <span className="gallery-hint">{g.hint}</span>
+        </div>
+
+        <div className="gallery-grid">
+          {items.map((it, i) => (
+            <figure className="g-card" key={i} onClick={() => setActive(i)}>
+              <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
+              <span className="g-zoom" aria-hidden="true">⌖</span>
+              <figcaption className="g-cap">
+                <span className="g-tag">{it.tag}</span>
+                <span className="g-label">{it.label}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      {active !== null && (
+        <div className="lightbox" onClick={() => setActive(null)}>
+          <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
+          <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + items.length) % items.length); }} aria-label="Précédent">‹</button>
+          <figure className="lb-fig lb-fig-wide" onClick={(e) => e.stopPropagation()}>
+            <img src={items[active].src} alt={items[active].label} />
+            <figcaption>
+              <span>{items[active].label}</span>
+              <span className="lb-count">{active + 1} / {items.length}</span>
+            </figcaption>
+          </figure>
+          <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % items.length); }} aria-label="Suivant">›</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Testimonials({ c, lang }) {
   const t = c.testimonials;
+  const [active, setActive] = useState(null);
+  const items = t.items;
+
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActive(null);
+      if (e.key === 'ArrowRight') setActive((a) => (a + 1) % items.length);
+      if (e.key === 'ArrowLeft') setActive((a) => (a - 1 + items.length) % items.length);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [active, items.length]);
+
   return (
     <section className="section testimonials" id="testimonials">
       <div className="container">
@@ -510,30 +606,122 @@ function Testimonials({ c, lang }) {
             <span className="eyebrow">{t.eyebrow}</span>
             <h2 className="sec-h2">
               {lang === 'fr'
-                ? <>Ils ont franchi <em>{t.h2Italic}.</em></>
-                : <>They took <em>{t.h2Italic}.</em></>
+                ? <>Ce qu'ils <em>{t.h2Italic}.</em></>
+                : <>What they <em>{t.h2Italic}.</em></>
               }
             </h2>
           </div>
           <p className="sec-lead">{t.lead}</p>
         </div>
-        <div className="testi-grid">
-          {t.items.map((x, i) => (
-            <article className="testi" key={i}>
-              <div className="quote-mark">"</div>
-              <p className="q">{x.quote}</p>
-              <div className="by">
-                <div className="av">{x.name.split(' ').map(w => w[0]).join('')}</div>
-                <div>
-                  <div className="name">{x.name}</div>
-                  <div className="role">{x.role}</div>
-                </div>
-                <span className="profile">{x.profile}</span>
+
+        <div className="proofs-bar single">
+          <span className="proofs-hint">{t.hint}</span>
+        </div>
+
+        <div className="testi-shots">
+          {items.map((it, i) => (
+            <figure className="testi-shot-card" key={i} onClick={() => setActive(i)}>
+              <div className="testi-shot">
+                <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
+                <span className="proof-zoom" aria-hidden="true">⌖</span>
+                <span className="testi-channel">{it.channel}</span>
               </div>
-            </article>
+              <figcaption className="testi-shot-cap">
+                <span className="ts-quote">{it.label}</span>
+                <span className="ts-who"><span className="dot"></span>{it.who}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>
+
+      {active !== null && (
+        <div className="lightbox" onClick={() => setActive(null)}>
+          <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
+          <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + items.length) % items.length); }} aria-label="Précédent">‹</button>
+          <figure className="lb-fig" onClick={(e) => e.stopPropagation()}>
+            <img src={items[active].src} alt={items[active].label} />
+            <figcaption>
+              <span>{items[active].who} · {items[active].label}</span>
+              <span className="lb-count">{active + 1} / {items.length}</span>
+            </figcaption>
+          </figure>
+          <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % items.length); }} aria-label="Suivant">›</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Proofs({ c, lang }) {
+  const p = c.proofs;
+  const [active, setActive] = useState(null);
+  const shown = p.items;
+
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActive(null);
+      if (e.key === 'ArrowRight') setActive((a) => (a + 1) % shown.length);
+      if (e.key === 'ArrowLeft') setActive((a) => (a - 1 + shown.length) % shown.length);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [active, shown.length]);
+
+  return (
+    <section className="section proofs" id="proofs">
+      <div className="container">
+        <div className="sec-head">
+          <div>
+            <span className="eyebrow">{p.eyebrow}</span>
+            <h2 className="sec-h2">
+              {lang === 'fr'
+                ? <>Des retraits réels, <em>{p.h2Italic}.</em></>
+                : <>Real, <em>{p.h2Italic}</em> withdrawals.</>
+              }
+            </h2>
+          </div>
+          <p className="sec-lead">{p.lead}</p>
+        </div>
+
+        <div className="proofs-bar single">
+          <span className="proofs-hint">{p.hint}</span>
+        </div>
+
+        <div className="proofs-grid">
+          {shown.map((it, i) => (
+            <figure className="proof-card" key={i} onClick={() => setActive(i)}>
+              <div className="proof-shot">
+                <img src={it.src} alt={it.label} loading="lazy" width={it.w} height={it.h} />
+                <span className="proof-zoom" aria-hidden="true">⌖</span>
+                <span className="proof-tag pay">{it.tag}</span>
+              </div>
+              <figcaption className="proof-cap">
+                <span className="dot"></span>{it.label}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <p className="proofs-disclaimer">{p.disclaimer}</p>
+      </div>
+
+      {active !== null && (
+        <div className="lightbox" onClick={() => setActive(null)}>
+          <button className="lb-close" onClick={() => setActive(null)} aria-label="Fermer">✕</button>
+          <button className="lb-nav prev" onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + shown.length) % shown.length); }} aria-label="Précédent">‹</button>
+          <figure className="lb-fig" onClick={(e) => e.stopPropagation()}>
+            <img src={shown[active].src} alt={shown[active].label} />
+            <figcaption>
+              <span>{shown[active].label}</span>
+              <span className="lb-count">{active + 1} / {shown.length}</span>
+            </figcaption>
+          </figure>
+          <button className="lb-nav next" onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % shown.length); }} aria-label="Suivant">›</button>
+        </div>
+      )}
     </section>
   );
 }
@@ -669,7 +857,9 @@ export default function Home() {
       <Opportunities c={c} lang={lang} />
       <Risks c={c} lang={lang} />
       <Formations c={c} lang={lang} />
+      <Gallery c={c} lang={lang} />
       <Testimonials c={c} lang={lang} />
+      <Proofs c={c} lang={lang} />
       <Quiz c={c} lang={lang} />
       <Footer c={c} />
     </div>

@@ -97,8 +97,8 @@ h2.sec-title {
 /* ─── Nav (sticky) ─── */
 .nav { position: sticky; top: 0; z-index: 55; background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
-.brand-logo { height: 30px; width: auto; display: block; }
-.foot-brand .brand-logo { height: 36px; margin-bottom: 18px; }
+.brand-logo { height: 44px; width: auto; display: block; }
+.foot-brand .brand-logo { height: 52px; margin-bottom: 18px; }
 .logo-stamp {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--orange); color: #fff; height: 38px; padding: 0 13px 2px;

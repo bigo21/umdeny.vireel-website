@@ -14,7 +14,9 @@ const CONTENT = {
         { label: "Qui sommes-nous", href: "#about" },
         { label: "Formations", href: "#formations", hasMenu: true },
         { label: "Opportunités", href: "#opportunities" },
+        { label: "Galerie", href: "#galerie" },
         { label: "Témoignages", href: "#testimonials" },
+        { label: "Preuves", href: "#proofs" },
       ],
       menu: [
         { icon: "🏛", label: "Formation Bourse", status: "disponible" },
@@ -304,41 +306,64 @@ const CONTENT = {
       ],
     },
 
+    gallery: {
+      eyebrow: "Sur le terrain",
+      h2Italic: "des salles pleines",
+      lead: "Nos formations ne vivent pas que derrière un écran. Depuis 2019, nous réunissons des centaines de participants lors de séminaires et de rencontres — pour transmettre, échanger et bâtir une communauté d'investisseurs avertis.",
+      stats: [
+        { num: "30+", label: "Séminaires animés" },
+        { num: "500+", label: "Participants en présentiel" },
+        { num: "6+", label: "Villes & pays" },
+      ],
+      hint: "Cliquez sur une photo pour l'agrandir",
+      items: [
+        { src: "/galerie/ev-01.jpg", w: 1400, h: 933, label: "Le fondateur en intervention", tag: "Séminaire" },
+        { src: "/galerie/ev-02.jpg", w: 1400, h: 933, label: "Photo de groupe · fin de session", tag: "Communauté" },
+        { src: "/galerie/ev-09.jpg", w: 1280, h: 960, label: "Grande affluence", tag: "Séminaire" },
+        { src: "/galerie/ev-06.jpg", w: 1080, h: 810, label: "Présentation devant la salle", tag: "Séminaire" },
+        { src: "/galerie/ev-03.jpg", w: 1400, h: 933, label: "Auditoire attentif", tag: "Atelier" },
+        { src: "/galerie/ev-12.jpg", w: 1080, h: 810, label: "Salle comble", tag: "Séminaire" },
+        { src: "/galerie/ev-04.jpg", w: 1400, h: 933, label: "Questions de la salle", tag: "Q&R" },
+        { src: "/galerie/ev-07.jpg", w: 1280, h: 960, label: "Face au public", tag: "Séminaire" },
+        { src: "/galerie/ev-05.jpg", w: 1400, h: 933, label: "Photo de famille", tag: "Communauté" },
+        { src: "/galerie/ev-08.jpg", w: 1280, h: 960, label: "Participants concentrés", tag: "Atelier" },
+        { src: "/galerie/ev-14.jpg", w: 1280, h: 960, label: "Démonstration à l'écran", tag: "Séminaire" },
+        { src: "/galerie/ev-10.jpg", w: 1000, h: 666, label: "Séance de questions", tag: "Q&R" },
+        { src: "/galerie/ev-16.jpg", w: 1280, h: 960, label: "Salle bondée", tag: "Séminaire" },
+        { src: "/galerie/ev-11.jpg", w: 1080, h: 810, label: "Au premier rang", tag: "Atelier" },
+        { src: "/galerie/ev-18.jpg", w: 1280, h: 960, label: "Présentation interactive", tag: "Séminaire" },
+        { src: "/galerie/ev-15.jpg", w: 1080, h: 810, label: "Atelier du soir", tag: "Atelier" },
+        { src: "/galerie/ev-17.jpg", w: 1080, h: 810, label: "Échanges en petit comité", tag: "Atelier" },
+        { src: "/galerie/ev-13.jpg", w: 720, h: 480, label: "Salle pleine", tag: "Séminaire" },
+      ],
+    },
+
     testimonials: {
       eyebrow: "Témoignages",
-      h2: "Ils ont franchi le pas.",
-      h2Italic: "le pas",
-      lead: "Voici ce qu'en disent ceux qui se sont formés avec nous.",
+      h2Italic: "nous écrivent",
+      lead: "Pas de citations reformulées : voici, en images, des messages reçus de membres formés avec nous. Les noms et identifiants ont été masqués par respect de leur vie privée.",
+      hint: "Cliquez sur une capture pour l'agrandir",
       items: [
-        {
-          quote:
-            "Avant Vireel, je pensais que la bourse n'était pas pour nous. La formation m'a donné les outils — et la confiance — pour passer mon premier ordre. Six mois plus tard, je gère un petit portefeuille diversifié.",
-          name: "Patricia M.",
-          role: "Cadre RH · Libreville",
-          profile: "Salariée",
-        },
-        {
-          quote:
-            "J'ai cherché pendant deux ans à comprendre le trading par moi-même. Les vidéos YouTube ne suffisaient pas. La formation Vireel a structuré ce que je faisais déjà — et m'a évité les erreurs qui auraient effacé mon capital.",
-          name: "Thierry D.",
-          role: "Entrepreneur · Yaoundé",
-          profile: "Entrepreneur",
-        },
-        {
-          quote:
-            "Ce qui m'a convaincu, c'est que ce sont des praticiens qui gèrent réellement des portefeuilles. Pas des formateurs de plateforme. La différence se sent dès la première session.",
-          name: "Marie-Claire B.",
-          role: "Investisseuse · Diaspora · Paris",
-          profile: "Investisseuse",
-        },
-        {
-          quote:
-            "Le P2P, je le faisais déjà — mais sans méthode et sans sécurité. La formation m'a permis de structurer mon activité, de protéger mon capital et de tripler mon volume mensuel.",
-          name: "Joël K.",
-          role: "Opérateur P2P · Douala",
-          profile: "Indépendant",
-        },
+        { src: "/preuves/msg-1.jpg", w: 591, h: 986, label: "« Tu m'as ouvert les yeux sur la stratégie »", who: "Dimitry", channel: "Telegram" },
+        { src: "/preuves/msg-2.jpg", w: 591, h: 986, label: "« La psychologie, c'est 80% du game »", who: "Jason & Theiry", channel: "Telegram" },
+        { src: "/preuves/msg-3.jpg", w: 591, h: 986, label: "« Je commence enfin à être rentable »", who: "Theiry", channel: "Telegram" },
+        { src: "/preuves/msg-4.jpg", w: 591, h: 986, label: "« Mille mercis pour l'accompagnement »", who: "Jason Smeek", channel: "Telegram" },
       ],
+    },
+
+    proofs: {
+      eyebrow: "Preuves de retraits",
+      h2Italic: "confirmés",
+      lead: "Au-delà des mots, des confirmations de retraits partagées par nos membres. Numéros, adresses et hash de transaction ont été masqués par respect de leur vie privée.",
+      hint: "Cliquez sur une capture pour l'agrandir",
+      items: [
+        { src: "/preuves/retrait-2.jpg", w: 1253, h: 1046, label: "Retrait confirmé · membre", tag: "USDT" },
+        { src: "/preuves/retrait-1.jpg", w: 1284, h: 2062, label: "Retrait reçu · « Merci beaucoup »", tag: "USDT" },
+        { src: "/preuves/retrait-3.jpg", w: 1284, h: 1674, label: "Retrait confirmé · « Bien reçu »", tag: "USDT" },
+        { src: "/preuves/retrait-5.jpg", w: 1283, h: 1669, label: "Retrait FCFA + USDT · membre", tag: "FCFA · USDT" },
+        { src: "/preuves/retrait-4.jpg", w: 1283, h: 1169, label: "Retrait confirmé · « Thank you »", tag: "USDT" },
+      ],
+      disclaimer: "Ces captures illustrent des échanges réels avec nos membres. Les montants affichés sont propres à chaque situation et ne constituent ni une promesse, ni une garantie de rendement. Tout investissement comporte des risques.",
     },
 
     quiz: {
@@ -417,7 +442,9 @@ const CONTENT = {
         { label: "About", href: "#about" },
         { label: "Programs", href: "#formations", hasMenu: true },
         { label: "Opportunities", href: "#opportunities" },
+        { label: "Gallery", href: "#galerie" },
         { label: "Stories", href: "#testimonials" },
+        { label: "Proof", href: "#proofs" },
       ],
       menu: [
         { icon: "🏛", label: "Stock Market Program", status: "available" },
@@ -699,41 +726,62 @@ const CONTENT = {
         },
       ],
     },
+    gallery: {
+      eyebrow: "On the ground",
+      h2Italic: "packed rooms",
+      lead: "Our programs don't live behind a screen alone. Since 2019, we've gathered hundreds of participants at seminars and meetups — to teach, exchange and build a community of informed investors.",
+      stats: [
+        { num: "30+", label: "Seminars hosted" },
+        { num: "500+", label: "In-person participants" },
+        { num: "6+", label: "Cities & countries" },
+      ],
+      hint: "Click a photo to enlarge",
+      items: [
+        { src: "/galerie/ev-01.jpg", w: 1400, h: 933, label: "The founder on stage", tag: "Seminar" },
+        { src: "/galerie/ev-02.jpg", w: 1400, h: 933, label: "Group photo · end of session", tag: "Community" },
+        { src: "/galerie/ev-09.jpg", w: 1280, h: 960, label: "Full house", tag: "Seminar" },
+        { src: "/galerie/ev-06.jpg", w: 1080, h: 810, label: "Presenting to the room", tag: "Seminar" },
+        { src: "/galerie/ev-03.jpg", w: 1400, h: 933, label: "Attentive audience", tag: "Workshop" },
+        { src: "/galerie/ev-12.jpg", w: 1080, h: 810, label: "Packed room", tag: "Seminar" },
+        { src: "/galerie/ev-04.jpg", w: 1400, h: 933, label: "Questions from the floor", tag: "Q&A" },
+        { src: "/galerie/ev-07.jpg", w: 1280, h: 960, label: "Facing the crowd", tag: "Seminar" },
+        { src: "/galerie/ev-05.jpg", w: 1400, h: 933, label: "Family photo", tag: "Community" },
+        { src: "/galerie/ev-08.jpg", w: 1280, h: 960, label: "Focused participants", tag: "Workshop" },
+        { src: "/galerie/ev-14.jpg", w: 1280, h: 960, label: "On-screen demo", tag: "Seminar" },
+        { src: "/galerie/ev-10.jpg", w: 1000, h: 666, label: "Q&A session", tag: "Q&A" },
+        { src: "/galerie/ev-16.jpg", w: 1280, h: 960, label: "Crowded hall", tag: "Seminar" },
+        { src: "/galerie/ev-11.jpg", w: 1080, h: 810, label: "Front row", tag: "Workshop" },
+        { src: "/galerie/ev-18.jpg", w: 1280, h: 960, label: "Interactive talk", tag: "Seminar" },
+        { src: "/galerie/ev-15.jpg", w: 1080, h: 810, label: "Evening workshop", tag: "Workshop" },
+        { src: "/galerie/ev-17.jpg", w: 1080, h: 810, label: "Small-group exchange", tag: "Workshop" },
+        { src: "/galerie/ev-13.jpg", w: 720, h: 480, label: "Full room", tag: "Seminar" },
+      ],
+    },
     testimonials: {
       eyebrow: "Stories",
-      h2: "They took the step.",
-      h2Italic: "the step",
-      lead: "Here's what those who trained with us say.",
+      h2Italic: "write to us",
+      lead: "No reworded quotes: here, in pictures, are real messages from members who trained with us. Names and handles have been masked out of respect for their privacy.",
+      hint: "Click a screenshot to enlarge",
       items: [
-        {
-          quote:
-            "Before Vireel, I thought the stock market wasn't for us. The training gave me the tools — and the confidence — to place my first order. Six months later, I run a small diversified portfolio.",
-          name: "Patricia M.",
-          role: "HR Manager · Libreville",
-          profile: "Employee",
-        },
-        {
-          quote:
-            "I spent two years trying to understand trading on my own. YouTube videos weren't enough. Vireel's training structured what I was already doing — and spared me the mistakes that would have wiped my capital.",
-          name: "Thierry D.",
-          role: "Entrepreneur · Yaoundé",
-          profile: "Entrepreneur",
-        },
-        {
-          quote:
-            "What convinced me is that these are practitioners who actually manage portfolios. Not platform trainers. The difference shows from the first session.",
-          name: "Marie-Claire B.",
-          role: "Investor · Diaspora · Paris",
-          profile: "Investor",
-        },
-        {
-          quote:
-            "I was already doing P2P — but without method or security. The training let me structure my activity, protect my capital, and triple my monthly volume.",
-          name: "Joël K.",
-          role: "P2P operator · Douala",
-          profile: "Self-employed",
-        },
+        { src: "/preuves/msg-1.jpg", w: 591, h: 986, label: "“You opened my eyes on strategy”", who: "Dimitry", channel: "Telegram" },
+        { src: "/preuves/msg-2.jpg", w: 591, h: 986, label: "“Psychology is 80% of the game”", who: "Jason & Theiry", channel: "Telegram" },
+        { src: "/preuves/msg-3.jpg", w: 591, h: 986, label: "“I’m finally becoming profitable”", who: "Theiry", channel: "Telegram" },
+        { src: "/preuves/msg-4.jpg", w: 591, h: 986, label: "“A thousand thanks for the support”", who: "Jason Smeek", channel: "Telegram" },
       ],
+    },
+    proofs: {
+      eyebrow: "Withdrawal proof",
+      h2Italic: "confirmed",
+      lead: "Beyond words, withdrawal confirmations shared by our members. Numbers, addresses and transaction hashes have been masked out of respect for their privacy.",
+      hint: "Click a screenshot to enlarge",
+      items: [
+        { src: "/preuves/retrait-2.jpg", w: 1253, h: 1046, label: "Withdrawal confirmed · member", tag: "USDT" },
+        { src: "/preuves/retrait-1.jpg", w: 1284, h: 2062, label: "Withdrawal received · “Thank you so much”", tag: "USDT" },
+        { src: "/preuves/retrait-3.jpg", w: 1284, h: 1674, label: "Withdrawal confirmed · “Received”", tag: "USDT" },
+        { src: "/preuves/retrait-5.jpg", w: 1283, h: 1669, label: "FCFA + USDT withdrawal · member", tag: "FCFA · USDT" },
+        { src: "/preuves/retrait-4.jpg", w: 1283, h: 1169, label: "Withdrawal confirmed · “Thank you”", tag: "USDT" },
+      ],
+      disclaimer: "These screenshots show real exchanges with our members. The amounts shown are specific to each situation and constitute neither a promise nor a guarantee of returns. All investments carry risk.",
     },
     quiz: {
       eyebrow: "Your wealth profile",
