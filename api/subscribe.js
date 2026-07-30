@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
   // Enregistrement du lead dans Supabase
   try {
-    await supabase.from('leads').insert({
+    await supabase.schema('vireel').from('leads').insert({
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim() || null,

@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   const source = req.query?.src || 'direct';
 
   try {
-    await supabase.from('downloads').insert({
+    await supabase.schema('vireel').from('downloads').insert({
       ip,
       user_agent: req.headers['user-agent'] || null,
       referer: req.headers['referer'] || null,
