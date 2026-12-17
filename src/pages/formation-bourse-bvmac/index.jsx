@@ -98,7 +98,7 @@ function Nav({ onOpenModal }) {
   return (
     <nav className="nav">
       <div className="wrap">
-        <a href="https://vireel.umdeny.com" className="brand" aria-label="VIREEL — accueil">
+        <a href="https://www.vireel.org" className="brand" aria-label="VIREEL — accueil">
           <img className="brand-logo" src={logoLight} alt="VIREEL" />
         </a>
         <div className="nav-links">
@@ -573,8 +573,8 @@ function PageFooter() {
           <div className="foot-col">
             <h4>Liens utiles</h4>
             <ul>
-              <li><a href="https://vireel.umdeny.com">Accueil Vireel</a></li>
-              <li><a href="https://vireel.umdeny.com">Toutes les formations</a></li>
+              <li><a href="https://www.vireel.org">Accueil Vireel</a></li>
+              <li><a href="https://www.vireel.org">Toutes les formations</a></li>
               <li><a href="https://quizz.umdeny.com">Quiz Profil →</a></li>
               <li><a href="https://umdeny.com">Investir → umdeny.com</a></li>
             </ul>

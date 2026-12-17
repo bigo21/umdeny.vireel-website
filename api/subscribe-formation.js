@@ -10,6 +10,21 @@ const supabase = createClient(
   { auth: { autoRefreshToken: false, persistSession: false } }
 );
 
+// Resend ne lève pas d'exception en cas d'échec : il renvoie { error }.
+async function sendEmail(label, payload) {
+  try {
+    const { error } = await resend.emails.send(payload);
+    if (error) {
+      console.error(`[subscribe-formation] Resend ${label} failed:`, error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error(`[subscribe-formation] Resend ${label} threw:`, err);
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
@@ -25,7 +40,7 @@ export default async function handler(req, res) {
 
   // Enregistrement du lead dans Supabase
   try {
-    await supabase.schema('vireel').from('formation_leads').insert({
+    const { error } = await supabase.schema('vireel').from('formation_leads').insert({
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim() || null,
@@ -35,12 +50,13 @@ export default async function handler(req, res) {
       product_id: product_id || null,
       amount: amount || null,
     });
+    if (error) console.error('[subscribe-formation] Supabase insert failed:', error);
   } catch (err) {
     console.error('[subscribe-formation] Supabase insert failed:', err);
   }
 
   // Email de confirmation au prospect
-  await resend.emails.send({
+  const prospectOk = await sendEmail('prospect', {
     from: 'VIREEL <formation@umdeny.com>',
     to: email.trim(),
     subject: 'Votre inscription — Formation Bourse BVMAC',
@@ -54,7 +70,7 @@ export default async function handler(req, res) {
   });
 
   // Notification interne à l'équipe
-  await resend.emails.send({
+  const teamOk = await sendEmail('team', {
     from: 'VIREEL Leads <noreply@umdeny.com>',
     to: 'formation@umdeny.com',
     subject: `Nouvelle inscription Formation Bourse : ${name.trim()} (${planLabel})`,
@@ -69,5 +85,6 @@ export default async function handler(req, res) {
            </div>`,
   });
 
-  return res.status(200).json({ ok: true });
+  if (!prospectOk) return res.status(502).json({ error: 'email failed' });
+  return res.status(200).json({ ok: true, team_notified: teamOk });
 }

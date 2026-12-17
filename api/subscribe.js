@@ -10,7 +10,22 @@ const supabase = createClient(
   { auth: { autoRefreshToken: false, persistSession: false } }
 );
 
-const PDF_URL = 'https://vireel.umdeny.com/api/download?src=email';
+// Resend ne lève pas d'exception en cas d'échec : il renvoie { error }.
+async function sendEmail(label, payload) {
+  try {
+    const { error } = await resend.emails.send(payload);
+    if (error) {
+      console.error(`[subscribe] Resend ${label} failed:`, error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error(`[subscribe] Resend ${label} threw:`, err);
+    return false;
+  }
+}
+
+const PDF_URL = 'https://www.vireel.org/api/download?src=email';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -26,18 +41,19 @@ export default async function handler(req, res) {
 
   // Enregistrement du lead dans Supabase
   try {
-    await supabase.schema('vireel').from('leads').insert({
+    const { error } = await supabase.schema('vireel').from('leads').insert({
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim() || null,
       lang: lang || 'fr',
     });
+    if (error) console.error('[subscribe] Supabase insert failed:', error);
   } catch (err) {
     console.error('[subscribe] Supabase insert failed:', err);
   }
 
   // Email au prospect avec lien de téléchargement
-  await resend.emails.send({
+  const prospectOk = await sendEmail('prospect', {
     from: 'VIREEL <formation@umdeny.com>',
     to: email.trim(),
     subject: isFr
@@ -48,7 +64,7 @@ export default async function handler(req, res) {
            <p style="font-size:16px">Bonjour ${name.trim()},</p>
            <p>Voici votre <strong>Guide de l'Investisseur en Bourse</strong> :</p>
            <p style="margin:24px 0 16px;text-align:center">
-             <img src="https://vireel.umdeny.com/guide-covers.png"
+             <img src="https://www.vireel.org/guide-covers.png"
                   alt="Le Guide de l'Investisseur en Bourse — VIREEL"
                   width="100%"
                   style="display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.18)" />
@@ -60,7 +76,7 @@ export default async function handler(req, res) {
              </a>
            </p>
            <p>Ce guide couvre les bases indispensables pour comprendre, accéder et investir sur les marchés boursiers d'Afrique centrale — à votre rythme.</p>
-           <p><a href="https://vireel.umdeny.com" style="color:#E8500A;font-weight:600">Notre site</a> sera de nouveau disponible bientôt avec nos formations complètes.</p>
+           <p><a href="https://www.vireel.org" style="color:#E8500A;font-weight:600">Notre site</a> sera de nouveau disponible bientôt avec nos formations complètes.</p>
            <p style="margin-top:32px;color:#8C8479;font-size:13px">— Vireel<br>formation@umdeny.com</p>
            <p style="font-size:11px;color:#aaa;margin-top:24px">Les performances citées sont basées sur des cas réels et ne constituent pas une garantie de résultats. Tout investissement comporte des risques.</p>
          </div>`
@@ -68,7 +84,7 @@ export default async function handler(req, res) {
            <p style="font-size:16px">Hello ${name.trim()},</p>
            <p>Here is your <strong>Investor's Guide to the Stock Market</strong>:</p>
            <p style="margin:24px 0 16px;text-align:center">
-             <img src="https://vireel.umdeny.com/guide-covers.png"
+             <img src="https://www.vireel.org/guide-covers.png"
                   alt="The Investor's Guide to the Stock Market — VIREEL"
                   width="100%"
                   style="display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.18)" />
@@ -80,14 +96,14 @@ export default async function handler(req, res) {
              </a>
            </p>
            <p>This guide covers everything you need to understand, access, and invest in Central African stock markets — at your own pace.</p>
-           <p><a href="https://vireel.umdeny.com" style="color:#E8500A;font-weight:600">Our site</a> will be back up soon with our complete training programs.</p>
+           <p><a href="https://www.vireel.org" style="color:#E8500A;font-weight:600">Our site</a> will be back up soon with our complete training programs.</p>
            <p style="margin-top:32px;color:#8C8479;font-size:13px">— Vireel<br>formation@umdeny.com</p>
            <p style="font-size:11px;color:#aaa;margin-top:24px">Performance examples cited are based on real cases and do not constitute a guarantee of results. All investments involve risk.</p>
          </div>`,
   });
 
   // Notification interne à l'équipe
-  await resend.emails.send({
+  const teamOk = await sendEmail('team', {
     from: 'VIREEL Leads <noreply@umdeny.com>',
     to: 'formation@umdeny.com',
     subject: `Nouveau lead : ${name.trim()}`,
@@ -100,5 +116,6 @@ export default async function handler(req, res) {
            </div>`,
   });
 
-  return res.status(200).json({ ok: true });
+  if (!prospectOk) return res.status(502).json({ error: 'email failed' });
+  return res.status(200).json({ ok: true, team_notified: teamOk });
 }
