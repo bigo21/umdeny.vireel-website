@@ -575,7 +575,7 @@ function PageFooter() {
             <ul>
               <li><a href="https://www.vireel.org">Accueil Vireel</a></li>
               <li><a href="https://www.vireel.org">Toutes les formations</a></li>
-              <li><a href="https://quiz-umdeny.vercel.app">Quiz Profil →</a></li>
+              <li><a href="https://business.umdeny.com/quiz?utm_source=vireel&utm_medium=site&utm_campaign=quiz">Quiz Profil →</a></li>
               <li><a href="https://umdeny.com">Investir → umdeny.com</a></li>
             </ul>
           </div>

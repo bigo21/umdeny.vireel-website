@@ -940,7 +940,7 @@ function Quiz({ c, lang }) {
               <h4>{lang === 'fr' ? 'Quiz patrimonial' : 'Wealth profile quiz'}</h4>
               <p>{q.body}</p>
               <p style={{ fontSize: 13.5, color: 'var(--ink-soft)' }}>{q.result}</p>
-              <a href="https://quiz-umdeny.vercel.app" className="btn btn-red" style={{ width: '100%' }}>
+              <a href="https://business.umdeny.com/quiz?utm_source=vireel&utm_medium=site&utm_campaign=quiz" className="btn btn-red" style={{ width: '100%' }}>
                 {q.cta} <span className="arr">→</span>
               </a>
               <div style={{ marginTop: 12, fontSize: 12, color: 'var(--mute)', textAlign: 'center' }}>
